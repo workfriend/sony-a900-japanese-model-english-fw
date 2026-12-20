@@ -1,4 +1,4 @@
-# a900fw: English menus on a Japanese-market Sony DSLR-A900
+# English menus for the Japanese-model Sony α900 (DSLR-A900)
 
 [![build](https://github.com/workfriend/sony-a900-japanese-model-english-fw/actions/workflows/build.yml/badge.svg)](https://github.com/workfriend/sony-a900-japanese-model-english-fw/actions/workflows/build.yml)
 
