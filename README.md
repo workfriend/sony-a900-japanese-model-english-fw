@@ -43,11 +43,19 @@ You need:
   - The Japanese and international downloads are the same file.
   - The `.exe` is only unpacked, never run, so the build works on any OS.
 
+### Get the code
+
+**Easiest:** download `sony-a900-japanese-model-english-fw-v1.0.0.zip` from the
+[latest release](https://github.com/workfriend/sony-a900-japanese-model-english-fw/releases/latest) and unzip it.
+fwtool is already included (with its MIT license), and you don't need git.
+
 > [!IMPORTANT]
-> **"Download ZIP" doesn't work.** This project depends on [fwtool.py](https://github.com/ma1co/fwtool.py), which is
-> included as a git submodule. GitHub's "Download ZIP" leaves submodules out, so the `tools/fwtool.py` folder ends up
-> empty and the build stops. Clone with `git clone --recurse-submodules` as shown below. If you already cloned without
-> it, run `git submodule update --init`.
+> **GitHub's green "Code → Download ZIP" button doesn't work.** That ZIP leaves out
+> [fwtool.py](https://github.com/ma1co/fwtool.py), which this project includes as a git submodule, so the build stops.
+> Use the release zip above, or clone with `git clone --recurse-submodules`. If you already cloned without it, run
+> `git submodule update --init`.
+
+With the release zip, skip the `git clone` and `cd` lines below and run the rest inside the unzipped folder.
 
 ### macOS / Linux
 
