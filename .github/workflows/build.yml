@@ -40,3 +40,41 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install -r requirements.txt
           .venv/bin/python build.py "$RUNNER_TEMP/DSLRA900v20.exe"
+
+  release-zip:
+    # The release zip (fwtool bundled) must work with no git at all: unzip, venv, build.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Make the release zip and unpack it somewhere with no git
+        shell: bash
+        run: |
+          python tools/make_release.py ci
+          mkdir "$RUNNER_TEMP/zipcheck"
+          python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" dist/sony-a900-japanese-model-english-fw-ci.zip "$RUNNER_TEMP/zipcheck"
+          curl -sSfL -o "$RUNNER_TEMP/DSLRA900v20.exe" https://ids.update.sony.net/DSLR/UUnXMtUM/DSLRA900v20.exe
+      - name: Build from the zip (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/zipcheck/sony-a900-japanese-model-english-fw-ci
+        run: |
+          py -3 -m venv .venv
+          .venv\Scripts\pip install -r requirements.txt
+          .venv\Scripts\python build.py "$env:RUNNER_TEMP\DSLRA900v20.exe"
+      - name: Build from the zip (macOS / Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        working-directory: ${{ runner.temp }}/zipcheck/sony-a900-japanese-model-english-fw-ci
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+          .venv/bin/python build.py "$RUNNER_TEMP/DSLRA900v20.exe"
