@@ -1,0 +1,42 @@
+# Builds the firmware files on Windows, macOS and Linux exactly as the README describes, using Sony's updater
+# downloaded from Sony's own server. Nothing is published: the built files are verified and then discarded.
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download Sony's DSLR-A900 Ver.2.00 updater (from Sony)
+        shell: bash
+        run: curl -sSfL -o "$RUNNER_TEMP/DSLRA900v20.exe" https://ids.update.sony.net/DSLR/UUnXMtUM/DSLRA900v20.exe
+
+      - name: Build (Windows, README commands)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          py -3 -m venv .venv
+          .venv\Scripts\pip install -r requirements.txt
+          .venv\Scripts\python build.py "$env:RUNNER_TEMP\DSLRA900v20.exe"
+
+      - name: Build (macOS / Linux, README commands)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+          .venv/bin/python build.py "$RUNNER_TEMP/DSLRA900v20.exe"
