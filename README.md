@@ -159,6 +159,12 @@ Details, addresses and the full log are in [`analysis/findings.md`](analysis/fin
 | `tools/scripts/str_tables.py` | Dumps any entry in all 22 language tables |
 | `tools/scripts/emu.py`, `boot.py`, `mips.py` | Main-CPU emulator harness and disassembly helpers |
 
+## License
+
+This project's own code and docs are released into the public domain under [The Unlicense](LICENSE): do whatever you
+want with them. [fwtool.py](https://github.com/ma1co/fwtool.py) (linked as a submodule) keeps its own MIT license, and
+the Python libraries keep theirs. No Sony firmware is included.
+
 ## Credits
 
 Full list, with thanks, in [CREDITS.md](CREDITS.md):
