@@ -5,8 +5,7 @@ The Japan-model A900 only offers Japanese. Sony ships **one firmware worldwide**
 the English text that's already in Sony's own firmware. The result is an A900 that boots in English, built only from
 Sony's Ver.2.00 update.
 
-**Status:** works. Tested on a JP A900 (firmware 2.00), 2026-12-20: dry run, English, and the update procedure, all
-on the real camera. The rollback is built and checked in emulation but hasn't been flashed yet.
+**Status:** works. Tested on a JP A900 with firmware 2.00 (December 2026).
 
 <p align="center">
   <img src="images/menu-setup-1.jpg" width="49%" alt="Setup menu 1 in English on a Japanese-model A900">
@@ -33,23 +32,48 @@ on the real camera. The rollback is built and checked in emulation but hasn't be
 
 ## Build
 
-You need macOS or Linux, Python 3, `bsdtar`, and Sony's **DSLR-A900 Firmware Update Ver.2.00** (`DSLRA900v20.exe`).
-It's free from Sony's support site; the Japan and international downloads are byte-identical. The exe is never run,
-only unpacked.
+You need:
 
+- **Python 3.9 or newer**
+- **Git**
+- Sony's **DSLR-A900 Firmware Update Ver.2.00** (`DSLRA900v20.exe`)
+  - It's free from Sony's support site.
+  - The Japanese and international downloads are the same file.
+  - The `.exe` is only unpacked, never run, so the build works on any OS.
+
+The repository has to be cloned **with `--recurse-submodules`**. GitHub's "Download ZIP" leaves out fwtool, and the
+build won't run without it.
+
+### macOS / Linux
+
+```sh
+git clone --recurse-submodules https://github.com/workfriend/sony-a900-japanese-model-english-fw.git
+cd sony-a900-japanese-model-english-fw
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python build.py /path/to/DSLRA900v20.exe
 ```
-git clone --recurse-submodules <this repo> && cd a900fw
-python3 -m venv tools/.venv && tools/.venv/bin/pip install -r requirements.txt
-./build.sh ~/Downloads/DSLRA900v20.exe
+
+### Windows (PowerShell)
+
+```powershell
+git clone --recurse-submodules https://github.com/workfriend/sony-a900-japanese-model-english-fw.git
+cd sony-a900-japanese-model-english-fw
+py -3 -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python build.py C:\path\to\DSLRA900v20.exe
 ```
 
-`build.sh` does the following:
+Replace the path with wherever you saved Sony's download.
 
-1. Extracts and verifies Sony's image.
-2. Decrypts and unpacks it with [ma1co/fwtool.py](https://github.com/ma1co/fwtool.py).
+`build.py` does the following:
+
+1. Unpacks Sony's updater and verifies it's the genuine 2.00 image.
+2. Decrypts and unpacks the firmware with [ma1co/fwtool.py](https://github.com/ma1co/fwtool.py).
 3. Proves the repacker round-trips Sony's file **byte-for-byte**.
 4. Builds the three files.
-5. Checks them against the SHA-256 of the files that were tested on the camera (`SHA256SUMS.tested`).
+5. Checks them against the SHA-256 of the files that were tested on the camera (`SHA256SUMS.tested`). It stops if
+   anything differs.
 6. Runs the **camera's own validation code** and **version gate** in an emulator.
 
 | File | Content | Label |
@@ -64,8 +88,10 @@ This is Sony's normal card-based procedure.
 
 1. Use a **real CF card**, not an SD-to-CF adapter. **Format it in the camera:** ▶ → MENU → フォーマット.
    Set Setup menu 2 → メモリーカード = CF.
-2. Copy **one** file to the card root, renamed **`DSCA900.APP`**. Nothing else should be on the card.
+2. Copy **one** file to the card root, renamed exactly **`DSCA900.APP`**. Nothing else should be on the card.
    Eject the card properly.
+   - Check the real file name. Windows (with "hide extensions" on) and macOS Finder can quietly turn it into
+     `DSCA900.APP.APP` or `DSCA900.APP.app`. The camera then ignores it and boots normally.
 3. Use a full battery or the AC adapter. Camera off, card in. **Hold MENU and slide POWER on.** Keep holding MENU
    until the confirmation screen appears.
 4. Check it reads **2.00 → 2.0x**, then choose OK (実行). Wait for "update completed"; the camera restarts by itself.
@@ -78,6 +104,9 @@ your body. Then flash English (2.02).
 ### Rollback
 
 Flash `3-rollback-sony-v203.APP` the same way. It restores Sony's exact text file.
+
+It's built from Sony's untouched firmware and passes the same emulated camera checks. It hasn't been flashed on a camera
+yet.
 
 Sony's own 2.00 file **can't** be reinstalled, because the camera refuses the same or an older label. That's why the
 rollback is labelled 2.03. Any later re-flash needs a higher label (2.04, …). Use `repack.py --version=`.
@@ -119,7 +148,7 @@ Full list, with thanks, in [CREDITS.md](CREDITS.md):
   built on it.
 - [Unicorn Engine](https://www.unicorn-engine.org) and [Capstone](https://www.capstone-engine.org): emulating and
   disassembling the camera's code.
-- PyCryptodome, PyYAML, libarchive/bsdtar, Python.
+- PyCryptodome, PyYAML, Python, and libarchive/bsdtar (used during the research).
 - Sony's own firmware and update instructions.
 - Built with Claude Code (Anthropic), with an assist from Google Gemini.
 

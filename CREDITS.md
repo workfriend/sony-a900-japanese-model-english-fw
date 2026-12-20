@@ -20,8 +20,8 @@ This project stands on other people's work. Thank you to everyone listed here.
 
 - **[PyCryptodome](https://www.pycryptodome.org)** (BSD / Public Domain): XOR helpers used by fwtool.
 - **[PyYAML](https://pyyaml.org)** (MIT): used by fwtool.
-- **[libarchive](https://www.libarchive.org) / bsdtar** (BSD): unpacks Sony's LHa self-extracting updater without
-  running it.
+- **[libarchive](https://www.libarchive.org) / bsdtar** (BSD): used during the research to unpack Sony's LHa
+  self-extracting updater without running it. The build now does this with fwtool's own LZH reader.
 - **[Python](https://www.python.org)**.
 
 ## Sony
