@@ -8,6 +8,16 @@ Sony's Ver.2.00 update.
 **Status:** works. Tested on a JP A900 (firmware 2.00), 2026-12-20: dry run, English, and the update procedure, all
 on the real camera. The rollback is built and checked in emulation but hasn't been flashed yet.
 
+<p align="center">
+  <img src="images/menu-setup-1.jpg" width="49%" alt="Setup menu 1 in English on a Japanese-model A900">
+  <img src="images/menu-custom-1.jpg" width="49%" alt="Custom menu 1 in English">
+</p>
+<p align="center">
+  <img src="images/white-balance.jpg" width="32%" alt="White balance screen in English">
+  <img src="images/iso-sensitivity.jpg" width="32%" alt="ISO sensitivity screen in English">
+  <img src="images/message-cover-open.jpg" width="32%" alt="Cover open message in English">
+</p>
+
 > **Disclaimer.** Flashing firmware always carries some risk. This has been tested on one camera. You use it at your
 > own risk. Sony doesn't support this.
 
