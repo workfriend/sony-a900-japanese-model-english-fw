@@ -41,8 +41,11 @@ You need:
   - The Japanese and international downloads are the same file.
   - The `.exe` is only unpacked, never run, so the build works on any OS.
 
-The repository has to be cloned **with `--recurse-submodules`**. GitHub's "Download ZIP" leaves out fwtool, and the
-build won't run without it.
+> [!IMPORTANT]
+> **"Download ZIP" doesn't work.** This project depends on [fwtool.py](https://github.com/ma1co/fwtool.py), which is
+> included as a git submodule. GitHub's "Download ZIP" leaves submodules out, so the `tools/fwtool.py` folder ends up
+> empty and the build stops. Clone with `git clone --recurse-submodules` as shown below. If you already cloned without
+> it, run `git submodule update --init`.
 
 ### macOS / Linux
 
@@ -101,15 +104,26 @@ This is Sony's normal card-based procedure.
 It's recommended to do the **dry run (2.01) first.** It changes nothing visible, and it proves the whole chain works on
 your body. Then flash English (2.02).
 
-### Rollback
+### Rollback (in theory: not yet tested on a camera)
 
-Flash `3-rollback-sony-v203.APP` the same way. It restores Sony's exact text file.
+The author's camera is happily running English and hasn't been rolled back. This is how a rollback should work, based on
+the camera's own code:
 
-It's built from Sony's untouched firmware and passes the same emulated camera checks. It hasn't been flashed on a camera
-yet.
+1. Flash `3-rollback-sony-v203.APP` with the same steps as above.
+2. Check the screen reads **2.00 → 2.03**, then choose OK.
 
-Sony's own 2.00 file **can't** be reinstalled, because the camera refuses the same or an older label. That's why the
-rollback is labelled 2.03. Any later re-flash needs a higher label (2.04, …). Use `repack.py --version=`.
+Why it should work:
+
+- **The camera accepts the file.** It still reports **2.00**, because the version comes from inside the firmware, and
+  English doesn't change that. The camera only accepts a newer label, and 2.03 is newer.
+- **The updater really rewrites the text.** It only rewrites a part whose own version differs from what's in the
+  camera. The English text carries `0x02000001` and the rollback carries Sony's original `0x02000000`. Those differ,
+  so Sony's original text goes back in. Everything else in the rollback is Sony's 2.00 unchanged, so it's skipped as
+  identical.
+- The rollback passes the same emulated camera checks as the files that were flashed.
+
+You can't use Sony's own 2.00 file for this. The camera refuses the same or an older label, which is why the rollback
+is labelled 2.03. Any later re-flash needs a higher label again (2.04, …). Set it with `repack.py --version=`.
 
 ## How it works (short)
 
