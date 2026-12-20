@@ -103,6 +103,15 @@ Details, addresses and the full log are in [`analysis/findings.md`](analysis/fin
 
 ## Credits
 
-- [ma1co/fwtool.py](https://github.com/ma1co/fwtool.py): Sony firmware container and encryption (git submodule,
-  pinned at `cdba742`).
-- No Sony firmware is included in this repository.
+Full list, with thanks, in [CREDITS.md](CREDITS.md):
+
+- [ma1co/fwtool.py](https://github.com/ma1co/fwtool.py): the Sony firmware format and its encryption. This project is
+  built on it.
+- [Unicorn Engine](https://www.unicorn-engine.org) and [Capstone](https://www.capstone-engine.org): emulating and
+  disassembling the camera's code.
+- PyCryptodome, PyYAML, libarchive/bsdtar, Python.
+- Sony's own firmware and update instructions.
+- Built with Claude Code (Anthropic), with an assist from Google Gemini.
+
+Sony and α are trademarks of Sony Group Corporation. This project is not affiliated with Sony.
+No Sony firmware is included in this repository.
