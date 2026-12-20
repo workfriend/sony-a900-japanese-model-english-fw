@@ -163,6 +163,7 @@ Details, addresses and the full log are in [`analysis/findings.md`](analysis/fin
 
 Full list, with thanks, in [CREDITS.md](CREDITS.md):
 
+- [u/leica0000](https://www.reddit.com/user/leica0000) on Reddit, for the idea.
 - [ma1co/fwtool.py](https://github.com/ma1co/fwtool.py): the Sony firmware format and its encryption. This project is
   built on it.
 - [Unicorn Engine](https://www.unicorn-engine.org) and [Capstone](https://www.capstone-engine.org): emulating and

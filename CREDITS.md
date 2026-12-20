@@ -2,6 +2,10 @@
 
 This project stands on other people's work. Thank you to everyone listed here.
 
+## The idea
+
+- **[u/leica0000](https://www.reddit.com/user/leica0000)** on Reddit, for the idea that started this project.
+
 ## Firmware format and tools
 
 - **[ma1co](https://github.com/ma1co) / [fwtool.py](https://github.com/ma1co/fwtool.py)** (MIT)
