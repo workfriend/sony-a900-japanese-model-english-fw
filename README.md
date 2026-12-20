@@ -1,5 +1,7 @@
 # a900fw: English menus on a Japanese-market Sony DSLR-A900
 
+[![build](https://github.com/workfriend/sony-a900-japanese-model-english-fw/actions/workflows/build.yml/badge.svg)](https://github.com/workfriend/sony-a900-japanese-model-english-fw/actions/workflows/build.yml)
+
 The Japan-model A900 only offers Japanese. Sony ships **one firmware worldwide**, and it already contains English and
 20 other languages; the JP body just hides the Language menu. This project points the camera's Japanese text slot at
 the English text that's already in Sony's own firmware. The result is an A900 that boots in English, built only from
@@ -68,6 +70,9 @@ py -3 -m venv .venv
 ```
 
 Replace the path with wherever you saved Sony's download.
+
+Every push is built automatically on Windows, macOS and Linux (see the badge above). Each run downloads Sony's
+updater from Sony's own server and checks that the result matches the camera-tested files.
 
 `build.py` does the following:
 
