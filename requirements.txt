@@ -1,0 +1,4 @@
+pycryptodomex==3.24.2
+PyYAML==6.0.5
+unicorn==2.1.4
+capstone==5.0.9

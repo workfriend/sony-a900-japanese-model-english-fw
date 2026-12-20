@@ -1,0 +1,11 @@
+# Sony's firmware and anything derived from it: NOT redistributed. build.sh recreates it from your own download.
+firmware/
+analysis/extracted/
+analysis/unpacked/
+build/
+*.APP
+*.STR
+*.exe
+tools/.venv/
+__pycache__/
+.DS_Store

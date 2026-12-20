@@ -1,0 +1,108 @@
+# a900fw: English menus on a Japanese-market Sony DSLR-A900
+
+The Japan-model A900 only offers Japanese. Sony ships **one firmware worldwide**, and it already contains English and
+20 other languages; the JP body just hides the Language menu. This project points the camera's Japanese text slot at
+the English text that's already in Sony's own firmware. The result is an A900 that boots in English, built only from
+Sony's Ver.2.00 update.
+
+**Status:** works. Tested on a JP A900 (firmware 2.00), 2026-12-20: dry run, English, and the update procedure, all
+on the real camera. The rollback is built and checked in emulation but hasn't been flashed yet.
+
+> **Disclaimer.** Flashing firmware always carries some risk. This has been tested on one camera. You use it at your
+> own risk. Sony doesn't support this.
+
+## What changes (and what doesn't)
+
+| | |
+|---|---|
+| Changed | In the text file `E1_A_0.STR`: the Japanese pointer table (459 × 12 bytes) now equals the English table, plus that file's own version word (`0x02000000` → `0x02000001`) |
+| Unchanged | All program code, the boot loader, the updater, the second CPU, every other part of the firmware, all strings |
+| Version shown | Still **Ver.2.00** under MENU → DISP. The camera reads it from inside the firmware, not from the update file's label |
+| Language menu | Still hidden (JP body). "Japanese" is now simply English |
+| Region behaviour | Unchanged (date format, video output defaults, …) |
+
+## Build
+
+You need macOS or Linux, Python 3, `bsdtar`, and Sony's **DSLR-A900 Firmware Update Ver.2.00** (`DSLRA900v20.exe`).
+It's free from Sony's support site; the Japan and international downloads are byte-identical. The exe is never run,
+only unpacked.
+
+```
+git clone --recurse-submodules <this repo> && cd a900fw
+python3 -m venv tools/.venv && tools/.venv/bin/pip install -r requirements.txt
+./build.sh ~/Downloads/DSLRA900v20.exe
+```
+
+`build.sh` does the following:
+
+1. Extracts and verifies Sony's image.
+2. Decrypts and unpacks it with [ma1co/fwtool.py](https://github.com/ma1co/fwtool.py).
+3. Proves the repacker round-trips Sony's file **byte-for-byte**.
+4. Builds the three files.
+5. Checks them against the SHA-256 of the files that were tested on the camera (`SHA256SUMS.tested`).
+6. Runs the **camera's own validation code** and **version gate** in an emulator.
+
+| File | Content | Label |
+|---|---|---|
+| `build/release/1-dryrun-sony-v201.APP` | Sony 2.00, untouched (only the label differs) | 2.01 |
+| `build/release/2-english-v202.APP` | English | 2.02 |
+| `build/release/3-rollback-sony-v203.APP` | Sony 2.00, untouched (only the label differs) | 2.03 |
+
+## Flash
+
+This is Sony's normal card-based procedure.
+
+1. Use a **real CF card**, not an SD-to-CF adapter. **Format it in the camera:** ▶ → MENU → フォーマット.
+   Set Setup menu 2 → メモリーカード = CF.
+2. Copy **one** file to the card root, renamed **`DSCA900.APP`**. Nothing else should be on the card.
+   Eject the card properly.
+3. Use a full battery or the AC adapter. Camera off, card in. **Hold MENU and slide POWER on.** Keep holding MENU
+   until the confirmation screen appears.
+4. Check it reads **2.00 → 2.0x**, then choose OK (実行). Wait for "update completed"; the camera restarts by itself.
+   Don't power off during the update.
+5. Delete `DSCA900.APP` from the card (or reformat it).
+
+It's recommended to do the **dry run (2.01) first.** It changes nothing visible, and it proves the whole chain works on
+your body. Then flash English (2.02).
+
+### Rollback
+
+Flash `3-rollback-sony-v203.APP` the same way. It restores Sony's exact text file.
+
+Sony's own 2.00 file **can't** be reinstalled, because the camera refuses the same or an older label. That's why the
+rollback is labelled 2.03. Any later re-flash needs a higher label (2.04, …). Use `repack.py --version=`.
+
+## How it works (short)
+
+Details, addresses and the full log are in [`analysis/findings.md`](analysis/findings.md).
+
+- **Container:**
+  - `DSCA900.APP` is XORed with a keystream (fwtool's `cryptXor55`, seed `0x87654321`).
+  - A 32-byte header (`cnrjC012`, model `6250`, version, checksum) is followed by a file table and 12 parts.
+  - The checksum is a plain byte sum of the data. There's no signature.
+- **The camera's file check:** the NZ processor's update module (`NZ_0_0.APP`, ARM) decodes the header and checks
+  only the magic, the model and the checksum.
+- **Version gate:** the main CPU (`E1_2_0.APP`, MIPS, at `0x9fc98a54`) allows an update **only if the file label is
+  newer** than the version the camera reports.
+- **Per-part skip:** the updater (`E1_0_1.UP2`) rewrites a part **only if that part's own version differs** from flash.
+  - For the text file that's the word at offset 8.
+  - Without bumping it, the update "succeeds" but the text is skipped. That was the first attempt's result.
+- **Language lookup** (`0x9fd5abf4`): language id 0 (Japanese) maps to table 1 in `E1_A_0.STR`. That table is the one
+  this build points at the English strings.
+
+### Tools
+
+| Script | Purpose |
+|---|---|
+| `tools/scripts/repack.py` | Replaces parts and re-encrypts; sets the header label (`--version=`) |
+| `tools/scripts/make_english_str.py` | Builds the patched text file |
+| `tools/scripts/emulate_update_check.py` | Runs the camera's NZ header / decode / checksum routines (Unicorn) |
+| `tools/scripts/emulate_version_gate.py` | Runs the main CPU's version gate |
+| `tools/scripts/str_tables.py` | Dumps any entry in all 22 language tables |
+| `tools/scripts/emu.py`, `boot.py`, `mips.py` | Main-CPU emulator harness and disassembly helpers |
+
+## Credits
+
+- [ma1co/fwtool.py](https://github.com/ma1co/fwtool.py): Sony firmware container and encryption (git submodule,
+  pinned at `cdba742`).
+- No Sony firmware is included in this repository.

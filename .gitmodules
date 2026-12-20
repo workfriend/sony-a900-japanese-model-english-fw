@@ -1,0 +1,3 @@
+[submodule "tools/fwtool.py"]
+	path = tools/fwtool.py
+	url = https://github.com/ma1co/fwtool.py
