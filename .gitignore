@@ -9,3 +9,7 @@ build/
 tools/.venv/
 __pycache__/
 .DS_Store
+
+# release zips (attach to GitHub releases, do not commit)
+dist/
+.venv/
