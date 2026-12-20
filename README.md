@@ -138,6 +138,31 @@ Why it should work:
 You can't use Sony's own 2.00 file for this. The camera refuses the same or an older label, which is why the rollback
 is labelled 2.03. Any later re-flash needs a higher label again (2.04, …). Set it with `repack.py --version=`.
 
+## Other languages
+
+**Scope:** this project is a proof of concept for **English**. Sony's firmware carries **22 language tables**, and the
+same method should work for any of them. If you want another language, use this project as a starting point. An
+untested prompt for an AI coding agent is in [`addendum/AI_AGENT_PROMPT.md`](addendum/AI_AGENT_PROMPT.md).
+
+Languages in `E1_A_0.STR`, by table number:
+
+| Table | Language | Table | Language | Table | Language |
+|---|---|---|---|---|---|
+| 0 | English | 8 | Chinese, Simplified (probably) | 16 | Czech |
+| 1 | Japanese (the slot a JP body shows) | 9 | Portuguese | 17 | Hungarian |
+| 2 | French | 10 | Korean (probably) | 18 | Swedish |
+| 3 | Italian | 11 | Chinese, Traditional (probably) | 19 | Norwegian |
+| 4 | German | 12 | right-to-left script, probably Arabic | 20 | Danish |
+| 5 | Spanish | 13 | right-to-left script, probably Persian | 21 | Finnish |
+| 6 | Dutch | 14 | probably Thai | | |
+| 7 | Russian (probably) | 15 | Polish | | |
+
+Only English has been tested.
+
+- **Latin-alphabet languages** (French, German, Spanish, Nordic, and so on) should behave the same as English.
+- **Non-Latin scripts** use separate font pages. Nobody has checked whether the Japanese setting draws them correctly.
+- **Right-to-left scripts** may also need layout support that the Japanese setting doesn't have.
+
 ## How it works (short)
 
 Details, addresses and the full log are in [`analysis/findings.md`](analysis/findings.md).
